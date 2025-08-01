@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Diseño Hidráulico para Camaroneras</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        header {
+            background: linear-gradient(90deg, rgba(2,0,36,1) 0%, rgba(9,9,121,1) 35%, rgba(0,110,255,1) 100%);
+        }
+
+        .module-body {
+            padding: 1.5rem;
+        }
+
+        .accordion-button:not(.collapsed) {
+            color: #ffffff;
+            background-color: #0d6efd;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+
+        .results-area {
+            background-color: #e9ecef;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none; /* Hidden by default */
+        }
+
+        .info-icon {
+            cursor: pointer;
+            color: #0d6efd;
+            font-style: normal;
+            font-weight: bold;
+            margin-left: 5px;
+            display: inline-block;
+            border: 1px solid #0d6efd;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            line-height: 18px;
+            font-size: 12px;
+        }
+        .info-icon .bi {
+            vertical-align: top;
+        }
+
+        .card-title strong {
+            color: #0056b3;
+        }
+
+        .list-group-item strong {
+            float: right;
+            color: #198754;
+            font-size: 1.1em;
+        }
+
+        canvas {
+            max-width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .math-formula {
+            font-family: "Times New Roman", Times, serif;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="container-fluid bg-primary text-white p-4 text-center">
+        <h1>Calculadora de Diseño Hidráulico para Camaroneras</h1>
+        <p class="lead">Herramienta de Ingeniería para Fincas Camaroneras Modelo Ecuatoriano</p>
+    </header>
+
+    <main class="container mt-4">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h3>Parámetro de Entrada Global</h3>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-md-6">
+                        <label for="globalHectares" class="form-label"><strong>Área Total de Espejo de Agua de Producción (ha)</strong></label>
+                        <input type="number" class="form-control form-control-lg" id="globalHectares" value="400">
+                    </div>
+                    <div class="col-md-6">
+                         <button id="startCalculation" class="btn btn-primary btn-lg w-100">Iniciar Simulación y Cálculos</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion" id="calculationModules">
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading1">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1" aria-expanded="true" aria-controls="collapse1">
+                        <strong>Módulo 1: Parámetros Fundamentales del Proyecto</strong>
+                    </button>
+                </h2>
+                <div id="collapse1" class="accordion-collapse collapse show" aria-labelledby="heading1" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="areaPerPool" class="form-label">Área por Piscina (ha) <i class="info-icon" data-module="1" data-key="areaPerPool"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="areaPerPool" value="4">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="poolDepth" class="form-label">Profundidad Operativa (m) <i class="info-icon" data-module="1" data-key="poolDepth"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="poolDepth" value="1.5">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="waterMirrorPercentage" class="form-label">% Espejo de Agua <i class="info-icon" data-module="1" data-key="waterMirrorPercentage"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="waterMirrorPercentage" value="75">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule1">1. Calcular Parámetros Fundamentales</button>
+                        <div class="row results-area" id="resultsModule1">
+                            <div class="col-md-8">
+                                <h4>Resultados Clave:</h4>
+                                <ul class="list-group">
+                                    <li class="list-group-item">Número de Piscinas: <strong id="resPoolCount"></strong></li>
+                                    <li class="list-group-item">Dimensiones por Piscina (m): <strong id="resPoolDimensions"></strong></li>
+                                    <li class="list-group-item">Volumen por Piscina (m³): <strong id="resVolumePerPool"></strong></li>
+                                    <li class="list-group-item">Volumen Total de Agua (m³): <strong id="resTotalVolume"></strong></li>
+                                    <li class="list-group-item">Área Total del Terreno (ha): <strong id="resTotalLandArea"></strong></li>
+                                </ul>
+                                 <button class="btn btn-outline-secondary mt-3" id="downloadModule1" disabled>⬇️ Descargar Resultados</button>
+                            </div>
+                            <div class="col-md-4">
+                                <h4>Distribución de Área</h4>
+                                <canvas id="landUseChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading2">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2">
+                       <strong>Módulo 2: Diseño de Diques y Movimiento de Tierras</strong>
+                    </button>
+                </h2>
+                <div id="collapse2" class="accordion-collapse collapse" aria-labelledby="heading2" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                         <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="dikeSoilType" class="form-label">Tipo de Suelo <i class="info-icon" data-module="2" data-key="dikeSoilType"><i class="bi bi-info-lg"></i></i></label>
+                                <select id="dikeSoilType" class="form-select">
+                                    <option value="franco-arcilloso" selected>Franco / Franco Arcilloso</option>
+                                    <option value="arcilloso">Arcilloso / Muy Compacto</option>
+                                    <option value="arenoso">Arenoso / Suelo Suelto</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dikeCrownWidth" class="form-label">Ancho de Corona (m)</label>
+                                <input type="number" class="form-control" id="dikeCrownWidth" value="5">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dikeFreeboard" class="form-label">Borde Libre (m)</label>
+                                <input type="number" class="form-control" id="dikeFreeboard" value="0.75">
+                            </div>
+                             <div class="col-md-4">
+                                <label for="dikeSlopeIn" class="form-label">Talud Interior (H:1)</label>
+                                <input type="number" class="form-control" id="dikeSlopeIn" value="3" step="0.5">
+                            </div>
+                             <div class="col-md-4">
+                                <label for="dikeSlopeOut" class="form-label">Talud Exterior (H:1)</label>
+                                <input type="number" class="form-control" id="dikeSlopeOut" value="2" step="0.5">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dikeSettlement" class="form-label">Asentamiento (%)</label>
+                                <input type="number" class="form-control" id="dikeSettlement" value="10">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule2" disabled>2. Calcular Movimiento de Tierras</button>
+                         <div class="row results-area" id="resultsModule2">
+                            <div class="col-md-8">
+                                <h4>Resultados Clave:</h4>
+                                <ul class="list-group">
+                                    <li class="list-group-item">Altura de Construcción del Dique (m): <strong id="resDikeHeight"></strong></li>
+                                    <li class="list-group-item">Ancho de la Base del Dique (m): <strong id="resDikeBaseWidth"></strong></li>
+                                    <li class="list-group-item">Área Sección Transversal (m²): <strong id="resDikeArea"></strong></li>
+                                    <li class="list-group-item">Volumen de Tierra por Piscina (m³): <strong id="resEarthworkPerPool"></strong></li>
+                                    <li class="list-group-item">Volumen Total de Tierra (m³): <strong id="resTotalEarthwork"></strong></li>
+                                </ul>
+                                <button class="btn btn-outline-secondary mt-3" id="downloadModule2" disabled>⬇️ Descargar Resultados</button>
+                            </div>
+                             <div class="col-md-4">
+                                <h4>Volumen de Tierra</h4>
+                                <canvas id="earthworkChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading3">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3" aria-expanded="false" aria-controls="collapse3">
+                        <strong>Módulo 3: Determinación de Caudales de Diseño (Q)</strong>
+                    </button>
+                </h2>
+                <div id="collapse3" class="accordion-collapse collapse" aria-labelledby="heading3" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="recircRate" class="form-label">Tasa de Recirculación Diaria (%) <i class="info-icon" data-module="3" data-key="recircRate"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="recircRate" value="15">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="fillTime" class="form-label">Tiempo Llenado (10 piscinas) (h)</label>
+                                <input type="number" class="form-control" id="fillTime" value="48">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="drainTime" class="form-label">Tiempo Vaciado (1 piscina) (h)</label>
+                                <input type="number" class="form-control" id="drainTime" value="8">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule3" disabled>3. Calcular Caudales</button>
+                        <div class="results-area" id="resultsModule3">
+                            <h4>Resultados Clave:</h4>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-header">Caudal de Recirculación (Q_recirc)</div>
+                                        <div class="card-body"><h3 class="card-title"><strong id="resQRecirc"></strong> m³/s</h3></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-header">Caudal de Llenado (Q_llenado)</div>
+                                        <div class="card-body"><h3 class="card-title"><strong id="resQFill"></strong> m³/s</h3></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center bg-light">
+                                        <div class="card-header">Caudal de Vaciado (Q_vaciado)</div>
+                                        <div class="card-body"><h3 class="card-title"><strong id="resQDrain"></strong> m³/s</h3></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-secondary mt-3" id="downloadModule3" disabled>⬇️ Descargar Resultados</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading4">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4">
+                        <strong>Módulo 4: Diseño de Canales de Conducción</strong>
+                    </button>
+                </h2>
+                <div id="collapse4" class="accordion-collapse collapse" aria-labelledby="heading4" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                         <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="channelMaterial" class="form-label">Material del Canal <i class="info-icon" data-module="4" data-key="channelMaterial"><i class="bi bi-info-lg"></i></i></label>
+                                <select id="channelMaterial" class="form-select">
+                                    <option value="0.025" selected>Tierra, limpio y recto</option>
+                                    <option value="0.030">Tierra, con curvas y vegetación</option>
+                                    <option value="0.013">Hormigón, acabado liso</option>
+                                    <option value="0.017">Hormigón, sin acabado</option>
+                                    <option value="0.040">Excavación en roca</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="channelSlope" class="form-label">Pendiente (m/m)</label>
+                                <input type="number" class="form-control" id="channelSlope" value="0.0002" step="0.0001">
+                            </div>
+                             <div class="col-md-2">
+                                <label for="channelTalud" class="form-label">Talud (z)</label>
+                                <input type="number" class="form-control" id="channelTalud" value="2">
+                            </div>
+                             <div class="col-md-2">
+                                <label for="channelY" class="form-label">Tirante (y) (m)</label>
+                                <input type="number" class="form-control" id="channelY" value="2.0">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="channelB" class="form-label">Ancho base (b) (m)</label>
+                                <input type="number" class="form-control" id="channelB" value="5.0">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule4" disabled>4. Calcular Hidráulica del Canal</button>
+                        <div class="results-area" id="resultsModule4">
+                             <h4>Resultados Clave (Canal de Recirculación):</h4>
+                             <ul class="list-group">
+                                <li class="list-group-item">Caudal Objetivo (Q):<strong id="resChannelQTarget"></strong> m³/s</li>
+                                <li class="list-group-item">Área Hidráulica (A):<strong id="resChannelA"></strong> m²</li>
+                                <li class="list-group-item">Perímetro Mojado (P):<strong id="resChannelP"></strong> m</li>
+                                <li class="list-group-item">Radio Hidráulico (R):<strong id="resChannelR"></strong> m</li>
+                                <li class="list-group-item">Velocidad del Flujo (V):<strong id="resChannelV"></strong> m/s</li>
+                                <li class="list-group-item">Caudal Resultante (Q):<strong id="resChannelQResult"></strong> m³/s</li>
+                            </ul>
+                            <div id="channelAlert" class="alert mt-3" role="alert"></div>
+                            <button class="btn btn-outline-secondary mt-3" id="downloadModule4" disabled>⬇️ Descargar Resultados</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading5">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse5" aria-expanded="false" aria-controls="collapse5">
+                        <strong>Módulo 5: Diseño de Estructuras de Control (Compuertas)</strong>
+                    </button>
+                </h2>
+                <div id="collapse5" class="accordion-collapse collapse" aria-labelledby="heading5" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                         <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="gateCd" class="form-label">Coeficiente de Descarga (c_d) <i class="info-icon" data-module="5" data-key="gateCd"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="gateCd" value="0.61" step="0.01">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="gateH1" class="form-label">Altura de Agua (h1) (m)</label>
+                                <input type="number" class="form-control" id="gateH1" value="0.75">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="gateB" class="form-label">Ancho Compuerta (b) (m)</label>
+                                <input type="number" class="form-control" id="gateB" value="2.0">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule5" disabled>5. Calcular Compuerta de Cosecha</button>
+                        <div class="results-area" id="resultsModule5">
+                             <h4>Resultados Clave (Compuerta de Cosecha):</h4>
+                             <ul class="list-group">
+                                <li class="list-group-item">Caudal de Vaciado Objetivo (Q):<strong id="resGateQTarget"></strong> m³/s</li>
+                                <li class="list-group-item">Área de Apertura Requerida (A_o):<strong id="resGateAo"></strong> m²</li>
+                                <li class="list-group-item">Altura de Apertura Sugerida (h_o):<strong id="resGateHo"></strong> m</li>
+                            </ul>
+                            <button class="btn btn-outline-secondary mt-3" id="downloadModule5" disabled>⬇️ Descargar Resultados</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading6">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse6" aria-expanded="false" aria-controls="collapse6">
+                        <strong>Módulo 6: Diseño del Sistema de Tratamiento (Sedimentador)</strong>
+                    </button>
+                </h2>
+                <div id="collapse6" class="accordion-collapse collapse" aria-labelledby="heading6" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                         <div class="row mb-3">
+                             <div class="col-md-4">
+                                <label for="sedimentVo" class="form-label">Tasa de Desborde (V_o) (m/s) <i class="info-icon" data-module="6" data-key="sedimentVo"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="sedimentVo" value="0.0013">
+                            </div>
+                             <div class="col-md-4">
+                                <label for="sedimentDepth" class="form-label">Profundidad Diseño (m)</label>
+                                <input type="number" class="form-control" id="sedimentDepth" value="3.0">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="sedimentModules" class="form-label">Nº Módulos de Tratamiento</label>
+                                <input type="number" class="form-control" id="sedimentModules" value="4">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule6" disabled>6. Calcular Sistema de Tratamiento</button>
+                        <div class="results-area" id="resultsModule6">
+                             <h4>Resultados por Módulo de Tratamiento:</h4>
+                             <div class="alert alert-info">
+                                 <strong>Reconciliación de Enfoques:</strong> El diseño se basa en la regla empírica del 10% del área de producción, que considera el doble propósito (físico y biológico) de estas estructuras como reactores biológicos extensivos.
+                             </div>
+                             <ul class="list-group">
+                                <li class="list-group-item">Caudal por Módulo (Q):<strong id="resSedimentQ"></strong> m³/s</li>
+                                <li class="list-group-item">Área por Tasa Desborde (A):<strong id="resSedimentAreaVo"></strong> ha</li>
+                                <li class="list-group-item">Área por Regla Empírica (A):<strong id="resSedimentAreaEmpirical"></strong> ha</li>
+                                <li class="list-group-item">Volumen del Sedimentador (V):<strong id="resSedimentVolume"></strong> m³</li>
+                                <li class="list-group-item">Tiempo Retención Hidráulica (HRT):<strong id="resSedimentHRT"></strong> días</li>
+                            </ul>
+                            <button class="btn btn-outline-secondary mt-3" id="downloadModule6" disabled>⬇️ Descargar Resultados</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading7">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse7" aria-expanded="false" aria-controls="collapse7">
+                        <strong>Módulo 7: Diseño de la Estación de Bombeo</strong>
+                    </button>
+                </h2>
+                <div id="collapse7" class="accordion-collapse collapse" aria-labelledby="heading7" data-bs-parent="#calculationModules">
+                    <div class="card-body module-body">
+                        <div class="row mb-3">
+                             <div class="col-md-3">
+                                <label for="pumpStaticHead" class="form-label">Altura Estática (m) <i class="info-icon" data-module="7" data-key="pumpStaticHead"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="pumpStaticHead" value="3.0">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="pumpFrictionHead" class="form-label">Pérdidas por Fricción (m) <i class="info-icon" data-module="7" data-key="pumpFrictionHead"><i class="bi bi-info-lg"></i></i></label>
+                                <input type="number" class="form-control" id="pumpFrictionHead" value="1.5">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="pumpEfficiency" class="form-label">Eficiencia Bomba (%)</label>
+                                <input type="number" class="form-control" id="pumpEfficiency" value="85">
+                            </div>
+                             <div class="col-md-2">
+                                <label for="pumpOperating" class="form-label">Bombas Operativas</label>
+                                <input type="number" class="form-control" id="pumpOperating" value="4">
+                            </div>
+                             <div class="col-md-2">
+                                <label for="pumpBackup" class="form-label">Bombas Respaldo</label>
+                                <input type="number" class="form-control" id="pumpBackup" value="2">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 mb-3" id="calcModule7" disabled>7. Calcular Potencia de Bombeo</button>
+                        <div class="row results-area" id="resultsModule7">
+                            <div class="col-md-8">
+                                <h4>Resultados Clave:</h4>
+                                <ul class="list-group">
+                                    <li class="list-group-item">Carga Dinámica Total (TDH) (m): <strong id="resTDH"></strong></li>
+                                    <li class="list-group-item">Caudal por Bomba (m³/s): <strong id="resQPerPump"></strong></li>
+                                    <li class="list-group-item">Potencia por Bomba (kW / HP): <strong id="resPowerPerPump"></strong></li>
+                                    <li class="list-group-item">Potencia Operativa Total (kW): <strong id="resOperatingPower"></strong></li>
+                                    <li class="list-group-item">Potencia Instalada Total (kW): <strong id="resInstalledPower"></strong></li>
+                                </ul>
+                                <button class="btn btn-outline-secondary mt-3" id="downloadModule7" disabled>⬇️ Descargar Resultados</button>
+                            </div>
+                            <div class="col-md-4">
+                                <h4>Potencia Operativa (kW)</h4>
+                                <canvas id="powerGauge"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="infoModalLabel">Información del Parámetro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 class="math-formula" id="infoModalFormula"></h6>
+                    <hr>
+                    <p id="infoModalExplanation"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="text-center p-4 mt-5 bg-light">
+        <p>Desarrollado por el Equipo de Élite de Gemini. © 2025</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        window.jsPDF = window.jspdf.jsPDF;
+
+        // --- Almacén de Estado y Contenido ---
+        const state = {};
+        const infoContent = {
+            '1': {
+                'areaPerPool': { title: 'Área por Piscina', formula: 'Área = L × W', explanation: 'Define la superficie de cada unidad de producción. [span_0](start_span)Se asume una forma cuadrada para optimizar el área y facilitar operaciones.[span_0](end_span)' },
+                'poolDepth': { title: 'Profundidad Operativa', formula: 'Volumen = Área × h_p', explanation: 'Es la altura de la columna de agua en la piscina. [span_1](start_span)Representa un equilibrio óptimo entre un volumen de agua adecuado y los costos de movimiento de tierra y bombeo.[span_1](end_span)' },
+                'waterMirrorPercentage': { title: 'Porcentaje de Espejo de Agua', formula: 'Área_Total = Área_Prod / (%_Espejo / 100)', explanation: 'Indica qué porción del terreno total está cubierta por agua de producción. El resto (20-30%) se usa para infraestructura. [span_2](start_span)Se utiliza un valor conservador del 75%.[span_2](end_span)' }
+            },
+            '2': {
+                'dikeSoilType': { title: 'Tipo de Suelo', formula: 'Estabilidad ∝ 1/Talud', explanation: 'El tipo de suelo es crítico para determinar la estabilidad de los taludes del dique. [span_3](start_span)[span_4](start_span)Suelos más sueltos requieren taludes más suaves (mayor relación H:V) para prevenir la erosión y el colapso.[span_3](end_span)[span_4](end_span)' }
+            },
+            '3': {
+                [span_5](start_span)'recircRate': { title: 'Tasa de Recirculación Diaria', formula: 'Q_recirc = (V_total × %Recirc) / 86400s', explanation: 'Porcentaje del volumen total que se trata diariamente para mantener la calidad del agua en sistemas semi-intensivos.[span_5](end_span)' }
+            },
+            '4': {
+                'channelMaterial': { title: 'Material del Canal (Coef. de Manning, n)', formula: 'V = (1/n) × R^(2/3) × S^(1/2)', explanation: 'El coeficiente "n" de Manning es un valor empírico que representa la rugosidad o fricción de la superficie del canal. [span_6](start_span)[span_7](start_span)Es el parámetro más crítico para el diseño de canales.[span_6](end_span)[span_7](end_span)' }
+            },
+            '5': {
+                'gateCd': { title: 'Coeficiente de Descarga (c_d)', formula: 'Q = c_d × A_o × √(2gh₁)', explanation: 'Factor adimensional que corrige la contracción del flujo al pasar por la apertura de la compuerta. [span_8](start_span)Para compuertas bien diseñadas, un valor típico es 0.61.[span_8](end_span)' }
+            },
+            '6': {
+                'sedimentVo': { title: 'Tasa de Desborde Superficial (V_o)', formula: 'Área = Q / V_o', explanation: 'Es la velocidad de asentamiento de la partícula más pequeña que se desea remover con un 100% de eficiencia teórica. [span_9](start_span)[span_10](start_span)Es el principio fundamental que gobierna la eficiencia de la sedimentación.[span_9](end_span)[span_10](end_span)' }
+            },
+            '7': {
+                [span_11](start_span)'pumpStaticHead': { title: 'Altura Estática (H_estática)', formula: 'TDH = H_estática + H_fricción', explanation: 'Es la diferencia de elevación vertical real entre el nivel del agua en el punto de succión y el nivel en el punto de descarga.[span_11](end_span)' },
+                'pumpFrictionHead': { title: 'Pérdidas por Fricción (H_fricción)', formula: 'H_fricción = H_mayores + H_menores', explanation: 'Energía perdida por la fricción del agua contra tuberías y la turbulencia en accesorios. [span_12](start_span)[span_13](start_span)Es un componente clave de la Carga Dinámica Total (TDH).[span_12](end_span)[span_13](end_span)' }
+            }
+        };
+
+        // --- Selectores del DOM ---
+        const dom = {
+            globalHectares: document.getElementById('globalHectares'),
+            startBtn: document.getElementById('startCalculation'),
+            modulesContainer: document.getElementById('calculationModules'),
+            m1: { btn: document.getElementById('calcModule1'), dlBtn: document.getElementById('downloadModule1'), acc: new bootstrap.Collapse('#collapse1', {toggle:false}), area: document.getElementById('areaPerPool'), depth: document.getElementById('poolDepth'), perc: document.getElementById('waterMirrorPercentage'), res: { area: document.getElementById('resultsModule1'), count: document.getElementById('resPoolCount'), dim: document.getElementById('resPoolDimensions'), volP: document.getElementById('resVolumePerPool'), volT: document.getElementById('resTotalVolume'), land: document.getElementById('resTotalLandArea') }},
+            m2: { btn: document.getElementById('calcModule2'), dlBtn: document.getElementById('downloadModule2'), acc: new bootstrap.Collapse('#collapse2', {toggle:false}), soil: document.getElementById('dikeSoilType'), crown: document.getElementById('dikeCrownWidth'), freeboard: document.getElementById('dikeFreeboard'), slopeIn: document.getElementById('dikeSlopeIn'), slopeOut: document.getElementById('dikeSlopeOut'), settlement: document.getElementById('dikeSettlement'), res: { area: document.getElementById('resultsModule2'), height: document.getElementById('resDikeHeight'), base: document.getElementById('resDikeBaseWidth'), section: document.getElementById('resDikeArea'), earthP: document.getElementById('resEarthworkPerPool'), earthT: document.getElementById('resTotalEarthwork') }},
+            m3: { btn: document.getElementById('calcModule3'), dlBtn: document.getElementById('downloadModule3'), acc: new bootstrap.Collapse('#collapse3', {toggle:false}), rate: document.getElementById('recircRate'), fill: document.getElementById('fillTime'), drain: document.getElementById('drainTime'), res: { area: document.getElementById('resultsModule3'), qRecirc: document.getElementById('resQRecirc'), qFill: document.getElementById('resQFill'), qDrain: document.getElementById('resQDrain') }},
+            m4: { btn: document.getElementById('calcModule4'), dlBtn: document.getElementById('downloadModule4'), acc: new bootstrap.Collapse('#collapse4', {toggle:false}), mat: document.getElementById('channelMaterial'), slope: document.getElementById('channelSlope'), talud: document.getElementById('channelTalud'), y: document.getElementById('channelY'), b: document.getElementById('channelB'), res: { area: document.getElementById('resultsModule4'), qTarget: document.getElementById('resChannelQTarget'), A: document.getElementById('resChannelA'), P: document.getElementById('resChannelP'), R: document.getElementById('resChannelR'), V: document.getElementById('resChannelV'), qResult: document.getElementById('resChannelQResult'), alert: document.getElementById('channelAlert') }},
+            m5: { btn: document.getElementById('calcModule5'), dlBtn: document.getElementById('downloadModule5'), acc: new bootstrap.Collapse('#collapse5', {toggle:false}), cd: document.getElementById('gateCd'), h1: document.getElementById('gateH1'), b: document.getElementById('gateB'), res: { area: document.getElementById('resultsModule5'), qTarget: document.getElementById('resGateQTarget'), Ao: document.getElementById('resGateAo'), ho: document.getElementById('resGateHo') }},
+            m6: { btn: document.getElementById('calcModule6'), dlBtn: document.getElementById('downloadModule6'), acc: new bootstrap.Collapse('#collapse6', {toggle:false}), vo: document.getElementById('sedimentVo'), depth: document.getElementById('sedimentDepth'), modules: document.getElementById('sedimentModules'), res: { area: document.getElementById('resultsModule6'), q: document.getElementById('resSedimentQ'), areaVo: document.getElementById('resSedimentAreaVo'), areaEmp: document.getElementById('resSedimentAreaEmpirical'), vol: document.getElementById('resSedimentVolume'), hrt: document.getElementById('resSedimentHRT') }},
+            m7: { btn: document.getElementById('calcModule7'), dlBtn: document.getElementById('downloadModule7'), acc: new bootstrap.Collapse('#collapse7', {toggle:false}), staticHead: document.getElementById('pumpStaticHead'), frictionHead: document.getElementById('pumpFrictionHead'), efficiency: document.getElementById('pumpEfficiency'), opPumps: document.getElementById('pumpOperating'), backPumps: document.getElementById('pumpBackup'), res: { area: document.getElementById('resultsModule7'), tdh: document.getElementById('resTDH'), qPump: document.getElementById('resQPerPump'), powerPump: document.getElementById('resPowerPerPump'), opPower: document.getElementById('resOperatingPower'), instPower: document.getElementById('resInstalledPower') }},
+            modal: { self: new bootstrap.Modal('#infoModal'), title: document.getElementById('infoModalLabel'), formula: document.getElementById('infoModalFormula'), exp: document.getElementById('infoModalExplanation') }
+        };
+
+        // --- Instancias de Gráficos ---
+        let landUseChart, earthworkChart, powerGauge;
+
+        // --- Funciones Utilitarias ---
+        const formatNum = (num, decimals = 2) => num.toLocaleString('es-VE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        const unlockModule = (moduleKey) => {
+            const module = dom[moduleKey];
+            if (module) {
+                if(module.btn) module.btn.disabled = false;
+                if(module.acc) module.acc.show();
+                if(module.dlBtn) module.dlBtn.disabled = false;
+            }
+        };
+
+        // --- Funciones de Cálculo por Módulo ---
+        function calculateModule1() {
+            state.totalHectares = parseFloat(dom.globalHectares.value);
+            state.areaPerPool = parseFloat(dom.m1.area.value);
+            state.poolDepth = parseFloat(dom.m1.depth.value);
+            state.waterMirrorPercentage = parseFloat(dom.m1.perc.value);
+
+            state.poolCount = state.totalHectares / state.areaPerPool;
+            const poolSide = Math.sqrt(state.areaPerPool * 10000);
+            state.volumePerPool = state.areaPerPool * 10000 * state.poolDepth;
+            state.totalVolume = state.poolCount * state.volumePerPool;
+            state.totalLandArea = state.totalHectares / (state.waterMirrorPercentage / 100);
+            state.poolPerimeter = poolSide * 4;
+
+            dom.m1.res.count.textContent = formatNum(state.poolCount, 0);
+            dom.m1.res.dim.textContent = `${formatNum(poolSide)}m x ${formatNum(poolSide)}m`;
+            dom.m1.res.volP.textContent = formatNum(state.volumePerPool);
+            dom.m1.res.volT.textContent = formatNum(state.totalVolume);
+            dom.m1.res.land.textContent = formatNum(state.totalLandArea);
+            dom.m1.res.area.style.display = 'flex';
+
+            const infraArea = state.totalLandArea - state.totalHectares;
+            if (landUseChart) landUseChart.destroy();
+            landUseChart = new Chart(document.getElementById('landUseChart'), { type: 'pie', data: { labels: ['Producción (Espejo de Agua)', 'Infraestructura'], datasets: [{ data: [state.totalHectares, infraArea], backgroundColor: ['#0d6efd', '#6c757d'] }] } });
+            unlockModule('m2');
+        }
+
+        function calculateModule2() {
+            const freeboard = parseFloat(dom.m2.freeboard.value);
+            const settlementFactor = parseFloat(dom.m2.settlement.value) / 100;
+            const heightBeforeSettlement = state.poolDepth + freeboard;
+            state.dikeHeight = heightBeforeSettlement / (1 - settlementFactor); // Corrected formula based on text
+            
+            const crownWidth = parseFloat(dom.m2.crown.value);
+            const slopeIn = parseFloat(dom.m2.slopeIn.value);
+            const slopeOut = parseFloat(dom.m2.slopeOut.value);
+            
+            state.dikeBaseWidth = crownWidth + (slopeIn * state.dikeHeight) + (slopeOut * state.dikeHeight);
+            state.dikeArea = ((crownWidth + state.dikeBaseWidth) / 2) * state.dikeHeight;
+            state.earthworkPerPool = state.dikeArea * state.poolPerimeter;
+            state.totalEarthwork = state.earthworkPerPool * state.poolCount;
+
+            dom.m2.res.height.textContent = formatNum(state.dikeHeight);
+            dom.m2.res.base.textContent = formatNum(state.dikeBaseWidth);
+            dom.m2.res.section.textContent = formatNum(state.dikeArea);
+            dom.m2.res.earthP.textContent = formatNum(state.earthworkPerPool);
+            dom.m2.res.earthT.textContent = formatNum(state.totalEarthwork);
+            dom.m2.res.area.style.display = 'flex';
+
+            if (earthworkChart) earthworkChart.destroy();
+            earthworkChart = new Chart(document.getElementById('earthworkChart'), { type: 'bar', data: { labels: ['Volumen por Piscina', 'Volumen Total'], datasets: [{ label: 'Movimiento de Tierra (m³)', data: [state.earthworkPerPool, state.totalEarthwork], backgroundColor: ['#198754', '#dc3545'] }] }, options: { scales: { y: { beginAtZero: true } } } });
+            unlockModule('m3');
+        }
+        
+        function calculateModule3() {
+            const recircRate = parseFloat(dom.m3.rate.value) / 100;
+            const fillTime = parseFloat(dom.m3.fill.value) * 3600;
+            const drainTime = parseFloat(dom.m3.drain.value) * 3600;
+
+            state.qRecirc = (state.totalVolume * recircRate) / 86400;
+            state.qFill = (state.volumePerPool * 10) / fillTime;
+            state.qDrain = state.volumePerPool / drainTime;
+
+            dom.m3.res.qRecirc.textContent = formatNum(state.qRecirc);
+            dom.m3.res.qFill.textContent = formatNum(state.qFill);
+            dom.m3.res.qDrain.textContent = formatNum(state.qDrain);
+            dom.m3.res.area.style.display = 'block';
+            unlockModule('m4');
+        }
+
+        function calculateModule4() {
+            const n = parseFloat(dom.m4.mat.value);
+            const S = parseFloat(dom.m4.slope.value);
+            const z = parseFloat(dom.m4.talud.value);
+            const y = parseFloat(dom.m4.y.value);
+            const b = parseFloat(dom.m4.b.value);
+
+            const A = (b + z * y) * y;
+            const P = b + 2 * y * Math.sqrt(1 + z**2);
+            const R = A / P;
+            const V = (1 / n) * (R**(2/3)) * (S**0.5);
+            const Q = A * V;
+
+            dom.m4.res.qTarget.textContent = formatNum(state.qRecirc);
+            dom.m4.res.A.textContent = formatNum(A);
+            dom.m4.res.P.textContent = formatNum(P);
+            dom.m4.res.R.textContent = formatNum(R);
+            dom.m4.res.V.textContent = formatNum(V);
+            dom.m4.res.qResult.textContent = formatNum(Q);
+            
+            const diff = ((Q - state.qRecirc) / state.qRecirc) * 100;
+            const alert = dom.m4.res.alert;
+            alert.classList.remove('alert-success', 'alert-warning', 'alert-danger');
+            if (Math.abs(diff) < 5) {
+                alert.classList.add('alert-success');
+                alert.textContent = `Diseño Óptimo: El caudal resultante (${formatNum(Q)} m³/s) está a un ${formatNum(Math.abs(diff))}% del objetivo. La velocidad de ${formatNum(V)} m/s es ideal para canales de tierra.`;
+            } else if (diff > 0) {
+                 alert.classList.add('alert-warning');
+                 alert.textContent = `Diseño Sobredimensionado: El caudal resultante es un ${formatNum(diff)}% mayor al objetivo. Considere reducir 'b' o 'y'.`;
+            } else {
+                 alert.classList.add('alert-danger');
+                 alert.textContent = `Diseño Subdimensionado: El caudal resultante es un ${formatNum(Math.abs(diff))}% menor al objetivo. Considere aumentar 'b' o 'y'.`;
+            }
+            dom.m4.res.area.style.display = 'block';
+            unlockModule('m5');
+        }
+
+        function calculateModule5() {
+            const cd = parseFloat(dom.m5.cd.value);
+            const h1 = parseFloat(dom.m5.h1.value);
+            const b = parseFloat(dom.m5.b.value);
+            const g = 9.81;
+
+            const qTarget = state.qDrain;
+            const Ao = qTarget / (cd * Math.sqrt(2 * g * h1));
+            const ho = Ao / b;
+
+            dom.m5.res.qTarget.textContent = formatNum(qTarget);
+            dom.m5.res.Ao.textContent = formatNum(Ao);
+            dom.m5.res.ho.textContent = formatNum(ho);
+            dom.m5.res.area.style.display = 'block';
+            unlockModule('m6');
+        }
+
+        function calculateModule6() {
+            const numModules = parseInt(dom.m6.modules.value);
+            const qModule = state.qRecirc / numModules;
+            const areaProdModule = state.totalHectares / numModules;
+
+            const Vo = parseFloat(dom.m6.vo.value);
+            const areaVo = (qModule / Vo) / 10000; // to ha
+
+            const areaEmpirical = areaProdModule * 0.10; // 10% rule
+            const depth = parseFloat(dom.m6.depth.value);
+            const volume = areaEmpirical * 10000 * depth;
+            const hrtSeconds = volume / qModule;
+            const hrtDays = hrtSeconds / 86400;
+
+            dom.m6.res.q.textContent = formatNum(qModule);
+            dom.m6.res.areaVo.textContent = formatNum(areaVo);
+            dom.m6.res.areaEmp.textContent = formatNum(areaEmpirical);
+            dom.m6.res.vol.textContent = formatNum(volume);
+            dom.m6.res.hrt.textContent = formatNum(hrtDays);
+            dom.m6.res.area.style.display = 'block';
+            unlockModule('m7');
+        }
+
+        function calculateModule7() {
+            const staticHead = parseFloat(dom.m7.staticHead.value);
+            const frictionHead = parseFloat(dom.m7.frictionHead.value);
+            const efficiency = parseFloat(dom.m7.efficiency.value) / 100;
+            const operatingPumps = parseInt(dom.m7.opPumps.value);
+            const backupPumps = parseInt(dom.m7.backPumps.value);
+
+            state.tdh = staticHead + frictionHead;
+            state.qPerPump = state.qRecirc / operatingPumps;
+            const powerKW = (state.qPerPump * state.tdh * 1025 * 9.81) / (1000 * efficiency);
+            const powerHP = powerKW * 1.341;
+            const operatingPower = powerKW * operatingPumps;
+            const commercialKW = Math.ceil(powerKW / 10) * 10 + (powerKW % 10 > 0 ? 10 : 0);
+            const installedPower = commercialKW * (operatingPumps + backupPumps);
+
+            dom.m7.res.tdh.textContent = formatNum(state.tdh);
+            dom.m7.res.qPump.textContent = formatNum(state.qPerPump, 3);
+            dom.m7.res.powerPump.textContent = `${formatNum(powerKW)} kW / ${formatNum(powerHP)} HP`;
+            dom.m7.res.opPower.textContent = formatNum(operatingPower);
+            dom.m7.res.instPower.textContent = formatNum(installedPower);
+            dom.m7.res.area.style.display = 'flex';
+
+            if (powerGauge) powerGauge.destroy();
+            powerGauge = new Chart(document.getElementById('powerGauge'), { type: 'doughnut', data: { labels: ['Potencia Operativa', 'Capacidad Restante'], datasets: [{ data: [operatingPower, installedPower - operatingPower], backgroundColor: ['#ffc107', '#e9ecef'], circumference: 180, rotation: 270 }] }, options: { cutout: '60%', plugins: { legend: { display: false } } } });
+        }
+        
+        // --- Manejadores de Eventos y PDF ---
+        function handleSoilTypeChange() {
+            const soilType = dom.m2.soil.value;
+            const settings = { 'franco-arcilloso': { slopeIn: 3, slopeOut: 2, settlement: 10 }, 'arcilloso': { slopeIn: 2, slopeOut: 1.5, settlement: 5 }, 'arenoso': { slopeIn: 3.5, slopeOut: 2.5, settlement: 15 } };
+            dom.m2.slopeIn.value = settings[soilType].slopeIn;
+            dom.m2.slopeOut.value = settings[soilType].slopeOut;
+            dom.m2.settlement.value = settings[soilType].settlement;
+        }
+
+        function showInfo(event) {
+            const icon = event.target.closest('.info-icon');
+            if (!icon) return;
+            const { module, key } = icon.dataset;
+            const content = infoContent[module]?.[key];
+            if (content) {
+                dom.modal.title.textContent = content.title;
+                dom.modal.formula.innerHTML = `Fórmula/Principio: ${content.formula}`;
+                dom.modal.exp.innerHTML = content.explanation;
+                dom.modal.self.show();
+            }
+        }
+
+        function generatePdf(moduleNumber, title, data) {
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text(`Resultados del Módulo ${moduleNumber}: ${title}`, 14, 22);
+            let y = 40;
+            Object.entries(data).forEach(([key, value]) => {
+                doc.setFontSize(12);
+                doc.text(`${key}:`, 14, y);
+                doc.setFont(undefined, 'bold');
+                doc.text(String(value), 80, y);
+                doc.setFont(undefined, 'normal');
+                y += 10;
+            });
+            doc.save(`Modulo_${moduleNumber}_Resultados.pdf`);
+        }
+        
+        // --- Inicialización ---
+        function init() {
+            // Main button
+            dom.startBtn.addEventListener('click', () => {
+                dom.modulesContainer.style.display = 'block';
+                calculateModule1();
+                dom.startBtn.classList.add('btn-secondary');
+                dom.startBtn.textContent = 'Recalcular Parámetros Globales';
+                dom.startBtn.disabled = true;
+                setTimeout(() => dom.startBtn.disabled = false, 1000);
+            });
+
+            // Bind calculation buttons
+            dom.m1.btn.addEventListener('click', calculateModule1);
+            dom.m2.btn.addEventListener('click', calculateModule2);
+            dom.m3.btn.addEventListener('click', calculateModule3);
+            dom.m4.btn.addEventListener('click', calculateModule4);
+            dom.m5.btn.addEventListener('click', calculateModule5);
+            dom.m6.btn.addEventListener('click', calculateModule6);
+            dom.m7.btn.addEventListener('click', calculateModule7);
+            
+            // Bind other events
+            dom.m2.soil.addEventListener('change', handleSoilTypeChange);
+            document.body.addEventListener('click', showInfo);
+            
+            // Bind PDF download buttons
+            dom.m1.dlBtn.addEventListener('click', () => generatePdf(1, "Parámetros Fundamentales", { "Hectáreas de Producción": state.totalHectares, "Número de Piscinas": formatNum(state.poolCount, 0), "Volumen Total (m³)": formatNum(state.totalVolume), "Área Total Terreno (ha)": formatNum(state.totalLandArea) }));
+            dom.m2.dlBtn.addEventListener('click', () => generatePdf(2, "Diseño de Diques", { "Altura Construcción (m)": formatNum(state.dikeHeight), "Ancho Base (m)": formatNum(state.dikeBaseWidth), "Volumen Total Tierra (m³)": formatNum(state.totalEarthwork) }));
+            dom.m3.dlBtn.addEventListener('click', () => generatePdf(3, "Caudales de Diseño", { "Q Recirculación (m³/s)": formatNum(state.qRecirc), "Q Llenado (m³/s)": formatNum(state.qFill), "Q Vaciado (m³/s)": formatNum(state.qDrain) }));
+            dom.m4.dlBtn.addEventListener('click', () => generatePdf(4, "Diseño de Canales", { "Ancho Base (b)": dom.m4.b.value + " m", "Tirante (y)": dom.m4.y.value + " m", "Velocidad (V)": dom.m4.res.V.textContent + " m/s", "Caudal (Q)": dom.m4.res.qResult.textContent + " m³/s" }));
+            dom.m5.dlBtn.addEventListener('click', () => generatePdf(5, "Diseño de Compuertas", { "Caudal Objetivo (Q)": dom.m5.res.qTarget.textContent + " m³/s", "Área Apertura (Ao)": dom.m5.res.Ao.textContent + " m²", "Altura Apertura (ho)": dom.m5.res.ho.textContent + " m" }));
+            dom.m6.dlBtn.addEventListener('click', () => generatePdf(6, "Sistema de Tratamiento", { "Área por Regla (ha)": dom.m6.res.areaEmp.textContent, "Volumen (m³)": dom.m6.res.vol.textContent, "HRT (días)": dom.m6.res.hrt.textContent }));
+            dom.m7.dlBtn.addEventListener('click', () => generatePdf(7, "Estación de Bombeo", { "TDH (m)": formatNum(state.tdh), "Potencia Operativa (kW)": formatNum(dom.m7.res.opPower.textContent,0), "Potencia Instalada (kW)": formatNum(dom.m7.res.instPower.textContent,0) }));
+
+            dom.modulesContainer.style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
